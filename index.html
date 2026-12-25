@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="动作教练">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>动作教练</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#111315);--ink:light-dark(#121417,#f2f3f4);--dim:light-dark(#5b6169,#a3a9b1);
+--line:light-dark(#dfe2e6,#2d3136);--field:light-dark(#f1f2f4,#1c1f23);
+--blue:light-dark(#0b4fc4,#7fb0ff);--fill:#0b4fc4;--red:light-dark(#c8201e,#ff7a70);--yellow:#ffd21f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+h1{font-size:32px;line-height:1.15;margin:0 0 6px;font-weight:700;text-wrap:balance}
+h2{font-size:20px;line-height:1.3;margin:30px 0 10px}
+h3{font-size:18px;line-height:1.35;margin:0 0 4px}
+p{margin:0 0 10px}.dim{color:var(--dim)}.small{font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 18px;background:var(--field);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45}
+.go{background:var(--fill);color:#fff;font-weight:600}
+.wide{width:100%}.row{display:flex;gap:10px}.row>*{flex:1}.stack>*+*{margin-top:10px}
+.link{background:none;color:var(--blue);padding:10px 0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input[type=text],input[type=search],input[type=password],input[type=number]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px;font-size:16px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border-radius:0;color:var(--dim);min-height:56px}
+nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--fill)}
+.ex{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:10px 0}
+.ex small{color:var(--dim);font-size:14px;display:block;line-height:1.35}
+.tag{font-size:13px;white-space:nowrap;color:var(--dim)}.tag.on{color:var(--blue);font-weight:600}
+.note{background:var(--field);border-radius:12px;padding:12px 14px;margin:14px 0}
+.note.warn{background:var(--yellow);color:#121417}
+.bar{height:10px;background:var(--field);border-radius:5px;overflow:hidden;margin:18px 0 10px}.bar i{display:block;height:100%;width:0;background:var(--fill)}
+#cam{position:fixed;inset:0;background:#000;z-index:10;color:#fff}
+#cam video{width:100%;height:100%;object-fit:contain}
+#cam .msg{position:absolute;inset:calc(env(safe-area-inset-top) + 14px) 16px auto;background:rgba(0,0,0,.72);border-radius:12px;padding:12px 16px;font-size:22px;font-weight:600;line-height:1.35;text-align:center}
+#cam .ctl{position:absolute;inset:auto 16px calc(env(safe-area-inset-bottom) + 18px);display:flex;gap:10px}
+#cam .ctl button{flex:1;background:rgba(40,42,46,.9);color:#fff;min-height:56px}#cam .ctl .go{background:#c8201e;flex:1.6}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-size:42vw;font-weight:700;pointer-events:none;text-shadow:0 0 30px #000}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shot{position:relative}.shot canvas{width:100%;display:block;border-radius:8px;touch-action:manipulation}
+.shot button{width:100%;min-height:44px;padding:4px;background:none;color:var(--blue)}
+.reps{display:flex;align-items:baseline;gap:10px;margin:8px 0 4px}.reps b{font-size:76px;line-height:1;font-variant-numeric:tabular-nums}
+svg text{fill:var(--dim);font-size:13px}
+.fix{border-top:1px solid var(--line);padding:18px 0}.fix img{width:100%;max-height:62vh;object-fit:contain;background:var(--field);border-radius:12px;display:block;margin-bottom:12px}
+.next{background:var(--fill);color:#fff;border-radius:16px;padding:18px;margin:20px 0;font-size:18px}.next h2{margin:0 0 6px}
+.next p:last-child{margin:0}
+.rec{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;align-items:center}
+.rec img,.rec span.ph{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--field)}
+.pick[aria-pressed=true]{background:var(--fill);color:#fff}
+label.f{display:block;margin:14px 0 6px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<div id="cam" hidden><video id="live" playsinline muted autoplay></video><div id="count" aria-live="assertive"></div>
+<div class="msg" id="cmsg" role="status"></div>
+<div class="ctl"><button id="cback">取消</button><button id="cflip">换镜头</button><button id="cgo" class="go">马上开始</button></div></div>
+<nav id="nav"><button data-v="home">训练</button><button data-v="history">记录</button><button data-v="settings">设置</button></nav>
+<input type="file" id="file" accept="video/*" hidden>
+<input type="file" id="restore" accept="application/json,.json" hidden>
+
+<script type="module">
+/* ===== 1. 动作库 =====
+ [id, 中文, English, 规则类别, 主要关节, 选项]
+ 规则类别: squat / hinge / push 有角度规则, 空 = 只用 AI。
+ floor: 每次从地面开始; low: 从关节弯曲的位置开始; press: 'up' 俯卧撑类 / 'bench' 卧推类; hold: 静态动作 */
+const EX=[
+['back-squat','杠铃深蹲','Back Squat','squat','knee'],['front-squat','前蹲','Front Squat','squat','knee'],['goblet-squat','高脚杯深蹲','Goblet Squat','squat','knee'],['air-squat','徒手深蹲','Bodyweight Squat','squat','knee'],
+['deadlift','硬拉','Deadlift','hinge','hip',{floor:1}],['sumo','相扑硬拉','Sumo Deadlift','hinge','hip',{floor:1}],['trap-bar','六角杠硬拉','Trap Bar Deadlift','hinge','hip',{floor:1}],['rdl','罗马尼亚硬拉','Romanian Deadlift','hinge','hip'],['good-morning','早安式','Good Morning','hinge','hip'],
+['push-up','俯卧撑','Push-up','push','elbow',{press:'up'}],['bench','杠铃卧推','Bench Press','push','elbow',{press:'bench'}],['db-bench','哑铃卧推','Dumbbell Bench Press','push','elbow',{press:'bench'}],
+['lunge','弓步蹲','Lunge','','knee'],['split-squat','保加利亚分腿蹲','Bulgarian Split Squat','','knee'],['step-up','上箱','Step-up','','knee',{low:1}],['leg-press','腿举','Leg Press','','knee'],['hack-squat','哈克深蹲','Hack Squat','','knee'],['leg-ext','腿屈伸','Leg Extension','','knee',{low:1}],['leg-curl','腿弯举','Leg Curl','','knee'],['calf','提踵','Calf Raise','',''],
+['hip-thrust','臀推','Hip Thrust','','hip',{low:1}],['glute-bridge','臀桥','Glute Bridge','','hip',{low:1}],['kb-swing','壶铃摇摆','Kettlebell Swing','','hip'],['back-ext','背部伸展','Back Extension','','hip'],
+['ohp','站姿肩推','Overhead Press','','elbow',{low:1}],['db-press','哑铃肩推','Dumbbell Shoulder Press','','elbow',{low:1}],['incline','上斜卧推','Incline Press','','elbow'],['dip','双杠臂屈伸','Dip','','elbow'],['chest-press','器械推胸','Machine Chest Press','','elbow',{low:1}],['fly','飞鸟夹胸','Chest Fly','','shoulder'],
+['row','杠铃划船','Barbell Row','','elbow'],['db-row','哑铃划船','Dumbbell Row','','elbow'],['cable-row','坐姿划船','Seated Cable Row','','elbow'],['pull-up','引体向上','Pull-up','','elbow'],['pulldown','高位下拉','Lat Pulldown','','elbow'],['face-pull','面拉','Face Pull','','elbow'],['shrug','耸肩','Shrug','',''],
+['curl','二头弯举','Biceps Curl','','elbow'],['hammer','锤式弯举','Hammer Curl','','elbow'],['pushdown','绳索下压','Triceps Pushdown','','elbow',{low:1}],['skull','仰卧臂屈伸','Skull Crusher','','elbow'],['lateral','侧平举','Lateral Raise','','shoulder',{low:1}],['front-raise','前平举','Front Raise','','shoulder',{low:1}],['rear-fly','俯身飞鸟','Rear Delt Fly','','shoulder',{low:1}],
+['plank','平板支撑','Plank','','',{hold:1}],['side-plank','侧平板支撑','Side Plank','','',{hold:1}],['wall-sit','靠墙静蹲','Wall Sit','','',{hold:1}],['crunch','卷腹','Crunch','','hip'],['sit-up','仰卧起坐','Sit-up','','hip'],['leg-raise','举腿','Leg Raise','','hip'],['russian','俄罗斯转体','Russian Twist','',''],['ab-wheel','健腹轮','Ab Wheel','','hip'],
+['burpee','波比跳','Burpee','','hip'],['band-walk','弹力带侧走','Band Lateral Walk','',''],['band-row','弹力带划船','Band Row','','elbow'],['clean','高翻','Power Clean','','hip'],['thruster','火箭推','Thruster','','knee']
+].map(([id,zh,en,rule,sig,o])=>({id,zh,en,rule,sig,...(o||{})}));
+const custom=n=>({id:'custom:'+n,zh:n,en:'',rule:'',sig:''});
+const byId=id=>EX.find(e=>e.id===id)||(id?.startsWith('custom:')?custom(id.slice(7)):null);
+
+/* ===== 2. 角度与规则 (纯计算, 不碰页面) ===== */
+const J={shoulder:[11,12],elbow:[13,14],wrist:[15,16],hip:[23,24],knee:[25,26],ankle:[27,28]};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const ang=(a,b,c)=>{const u=Math.atan2(a.y-b.y,a.x-b.x),v=Math.atan2(c.y-b.y,c.x-b.x);let d=Math.abs(u-v)*180/Math.PI;return d>180?360-d:d};
+const pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.min(s.length-1,Math.max(0,Math.round(p*(s.length-1))))]:NaN};
+const med=a=>pct(a,.5);
+const TRI={knee:['hip','knee','ankle'],hip:['shoulder','hip','knee'],elbow:['shoulder','elbow','wrist'],shoulder:['elbow','shoulder','hip']};
+function smooth(a){ // 先补缺, 再中值+均值
+  const b=a.slice();let last=b.find(Number.isFinite);
+  for(let i=0;i<b.length;i++)Number.isFinite(b[i])?last=b[i]:b[i]=last;
+  const m=b.map((_,i)=>med(b.slice(Math.max(0,i-1),i+2)));
+  return m.map((_,i)=>{const w=m.slice(Math.max(0,i-1),i+2);return w.reduce((x,y)=>x+y,0)/w.length});
+}
+function turns(s,P){ // 峰谷交替, 幅度至少 P
+  const out=[];let hi=0,lo=0,dir=0;
+  for(let i=1;i<s.length;i++){
+    if(s[i]>s[hi])hi=i;if(s[i]<s[lo])lo=i;
+    if(dir>=0&&s[hi]-s[i]>=P){out.push({i:hi,peak:true});dir=-1;lo=i}
+    else if(dir<=0&&s[i]-s[lo]>=P){out.push({i:lo,peak:false});dir=1;hi=i}
+  }
+  if(dir)out.push({i:dir>0?hi:lo,peak:dir>0,open:true});
+  return out;
+}
+function analyze(frames,ex){
+  const got=frames.filter(f=>f.lm),n=frames.length;
+  if(!n||got.length<n*.5)return{ok:false,reason:'大部分画面看不清你的身体。把手机放远一点，光线调亮，再拍一次。'};
+  const mv=j=>[0,1].map(s=>med(got.map(f=>f.lm[J[j][s]].v)));
+  const vis={};for(const j in J)vis[j]=mv(j);
+  const need={squat:['shoulder','hip','knee','ankle'],hinge:['shoulder','hip','knee'],push:['shoulder','elbow','wrist','hip']}[ex.rule]||[];
+  const sideOf=js=>{const q=[0,1].map(s=>js.reduce((a,j)=>a+vis[j][s],0));return q[1]>q[0]?1:0};
+  const side=sideOf(need.length?need:['shoulder','hip']);
+  const names={shoulder:'肩膀',elbow:'手肘',wrist:'手腕',hip:'髋部',knee:'膝盖',ankle:'脚踝'};
+  const bad=need.filter(j=>got.filter(f=>f.lm[J[j][side]].v>.5).length<n*.6);
+  if(bad.length)return{ok:false,reason:`看不清你的${bad.map(j=>names[j]).join('、')}。从侧面拍，让整个人都在画面里，再拍一次。`};
+  const P=(f,j,s=side)=>f.lm[J[j][s]];
+  const series=(k,s)=>smooth(frames.map(f=>f.lm?ang(...TRI[k].map(j=>P(f,j,s))):NaN));
+  const torso=f=>dist(P(f,'shoulder'),P(f,'hip'))||1;
+  const width=med(got.map(f=>dist(f.lm[11],f.lm[12])/torso(f)));
+  const view=width<.5?'side':'front';
+  const lean=smooth(frames.map(f=>f.lm?Math.abs(Math.atan2(P(f,'shoulder').x-P(f,'hip').x,P(f,'hip').y-P(f,'shoulder').y))*180/Math.PI:NaN)); // 0=直立 90=水平
+  let key=ex.sig,s=null,sigSide=side;
+  const score=k=>{const sd=sideOf(TRI[k]);if(Math.min(...TRI[k].map(j=>vis[j][sd]))<.4)return null;const a=series(k,sd);return{k,sd,a,r:pct(a,.95)-pct(a,.05)}};
+  if(!ex.hold){
+    let c=key?score(key):null;
+    if(!c&&!ex.rule)c=Object.keys(TRI).map(score).filter(Boolean).sort((a,b)=>b.r-a.r)[0];
+    if(ex.rule)c={k:key,sd:side,a:series(key,side)};
+    if(c){key=c.k;s=c.a;sigSide=c.sd}
+  }
+  if(ex.rule==='squat'&&view==='front'){const tl=med(got.map(torso));key='height';s=smooth(frames.map(f=>f.lm?100*(P(f,'ankle').y-P(f,'hip').y)/tl:NaN))}
+  const base={ok:true,view,side,key,lean,reps:null,findings:[],dur:frames.at(-1).t-frames[0].t,signal:s&&s.map((v,i)=>[+frames[i].t.toFixed(2),Math.round(v)])};
+  if(!s)return base;
+  const min={squat:30,hinge:25,push:30}[ex.rule]||30,range=pct(s,.97)-pct(s,.03);
+  let T=turns(s,Math.min(min*1.6,Math.max(min,range*.4)));
+  // 去掉走动、起身造成的假动作
+  const hipY=smooth(frames.map(f=>f.lm?P(f,'hip').y:NaN)),tl=med(got.map(torso)),hipTop=pct(hipY,.1);
+  const valid=i=>ex.rule==='squat'?hipY[i]-hipTop>tl*.2:ex.rule==='hinge'?lean[i]>25:ex.rule==='push'?lean[i]>45:true;
+  for(let k=0;k<T.length;){
+    if(!T[k].peak&&!valid(T[k].i)){
+      const a=T[k-1],b=T[k+1];
+      if(a&&b){T.splice(k-1,3,s[a.i]>=s[b.i]?{...a,open:b.open}:b);k=Math.max(0,k-1)}else T.splice(k,1);
+    }else k++;
+  }
+  const reps=[];
+  T.forEach((t,k)=>{const a=T[k-1],b=T[k+1];
+    if(ex.floor||ex.low){if(t.peak&&a&&!t.open)reps.push({from:a.i,top:t.i,bot:a.i,to:b?b.i:t.i})}
+    else if(!t.peak&&a&&b)reps.push({from:a.i,bot:t.i,top:b.i,to:b.i})});
+  // 去掉顶部、底部的停顿, 下放和起身才量得准
+  for(const r of reps){
+    const top=r.top;
+    r.start=r.bot;
+    if(ex.floor||ex.low){while(r.bot<top-1&&s[r.bot+1]<=s[r.from]+6)r.bot++;r.from=r.bot;r.up=r.bot}
+    else{const hi=s[r.from];while(r.from<r.bot-1&&s[r.from+1]>=hi-6)r.from++;r.up=r.bot;while(r.up<top-1&&s[r.up+1]<=s[r.bot]+6)r.up++}
+    r.end=top;while(r.end>r.up+1&&s[r.end-1]>=s[top]-6)r.end--;
+  }
+  base.reps=reps;
+  if(reps.length&&ex.rule&&view==='side')base.findings=rules(ex,frames,reps,{s,lean,series,P,side,torso});
+  return base;
+}
+function rules(ex,frames,reps,{s,lean,series,P,side,torso}){
+  const F={},t=i=>frames[i].t,f=i=>{while(i>0&&!frames[i].lm)i--;return frames[i].lm?frames[i]:frames.find(x=>x.lm)};
+  const add=(code,r,i,val,joint)=>(F[code]??=[]).push({r,i,val,joint});
+  const knee=series('knee',side),hip=series('hip',side),elbow=series('elbow',side);
+  const mid=(a,b,p)=>Math.round(a+(b-a)*p);
+  reps.forEach((r,k)=>{
+    const b=f(r.bot);
+    if(ex.rule==='squat'){
+      const h=P(b,'hip'),kn=P(b,'knee'),th=Math.atan2(kn.y-h.y,Math.abs(kn.x-h.x)||1e-6)*180/Math.PI; // >0 = 髋高于膝
+      if(th>12)add('sq-depth',k,r.bot,th,'hip');
+      if(lean[r.bot]>50)add('sq-lean',k,r.bot,lean[r.bot],'shoulder');
+      const q=mid(r.up,r.end,.4);if(q>r.up&&lean[q]-lean[r.bot]>10)add('sq-hips-first',k,q,lean[q]-lean[r.bot],'hip');
+      if(t(r.bot)-t(r.from)<.6)add('fast-down',k,r.bot,t(r.bot)-t(r.from),'hip');
+    }
+    if(ex.rule==='hinge'){
+      if(!ex.floor&&knee[r.bot]<120)add('hg-knee',k,r.bot,knee[r.bot],'knee');
+      if(hip[r.top]<160)add('hg-lockout',k,r.top,hip[r.top],'hip');
+      if(ex.floor){let q=r.start;for(let i=r.start;i<=mid(r.up,r.end,.35);i++)if(lean[i]>lean[q])q=i;if(lean[q]-lean[r.start]>7&&knee[q]-knee[r.start]>12)add('hg-hips-first',k,q,lean[q]-lean[r.start],'hip')}
+      else if(t(r.bot)-t(r.from)<.8)add('fast-down',k,r.bot,t(r.bot)-t(r.from),'hip');
+    }
+    if(ex.rule==='push'){
+      const max=ex.press==='up'?105:100;
+      if(elbow[r.bot]>max)add('ps-depth',k,r.bot,elbow[r.bot],'elbow');
+      if(elbow[r.top]<145)add('ps-lockout',k,r.top,elbow[r.top],'elbow');
+      if(ex.press==='up'&&P(b,'ankle').v>.4){
+        const A=P(b,'shoulder'),H=P(b,'hip'),C=P(b,'ankle'),line=ang(A,H,C),y=A.y+(C.y-A.y)*((H.x-A.x)/((C.x-A.x)||1e-6));
+        if(line<162)add(H.y>y?'pu-sag':'pu-pike',k,r.bot,line,'hip');
+      }
+      if(t(r.bot)-t(r.from)<.6)add('fast-down',k,r.bot,t(r.bot)-t(r.from),'elbow');
+    }
+  });
+  const R=Math.round,W={
+    'sq-depth':[2,'蹲得不够深',v=>`最低点时大腿还比水平高约 ${R(v)}°`,'减一点重量，慢慢蹲到髋部和膝盖差不多高；脚跟会离地就先停在离地之前。'],
+    'sq-lean':[2,'身体前倾太多',v=>`最低点时躯干前倾约 ${R(v)}°`,'下蹲前先吸气绷紧腹部，想着胸口朝前，膝盖和髋一起弯。'],
+    'sq-hips-first':[3,'起身时屁股先抬',v=>`起身前段，躯干又前倾了约 ${R(v)}°`,'起身时用背往上顶，让胸口和髋部同时上升。做不到就减重。'],
+    'fast-down':[1,'下放太快',v=>`下放只用了约 ${v.toFixed(1)} 秒`,'下放时默数两秒，到底部稳住再发力。'],
+    'hg-knee':[2,'膝盖弯太多，变成了深蹲',v=>`最低点膝盖角度约 ${R(v)}°`,'膝盖微弯后就固定住，把屁股往后推，感到大腿后侧拉紧就回来。'],
+    'hg-lockout':[1,'顶部没有站直',v=>`顶部髋部角度约 ${R(v)}°`,'最后夹紧臀部站直，但不要向后仰。'],
+    'hg-hips-first':[3,'屁股比杠先起来',v=>`离地时躯干又前倾了约 ${R(v)}°`,'离地前先把手臂拉直、背部绷紧，用脚把地面推开，让肩和髋一起上升。'],
+    'ps-depth':[2,'下放幅度不够',v=>`最低点手肘角度约 ${R(v)}°`,ex.press==='up'?'胸口再靠近地面一点。撑不住就把手放在稳固的长凳上做。':'减一点重量，在肩膀舒服的范围内把重量放得更低。'],
+    'ps-lockout':[1,'顶部没有推到底',v=>`顶部手肘角度约 ${R(v)}°`,'每次都把手臂推直，再开始下一次。'],
+    'pu-sag':[3,'腰往下塌',v=>`肩、髋、脚踝的夹角约 ${R(v)}°，接近 180° 才是一条直线`,'先夹紧臀部、收紧腹部再往下。一塌腰就结束这一组。'],
+    'pu-pike':[2,'屁股抬太高',v=>`肩、髋、脚踝的夹角约 ${R(v)}°，接近 180° 才是一条直线`,'把髋部放低，让头到脚跟成一条直线。']};
+  return Object.entries(F).filter(([,a])=>a.length>=Math.max(1,Math.ceil(reps.length*.3))).map(([code,a])=>{
+    const w=[...a].sort((x,y)=>code==='fast-down'||/lockout|knee|sag|pike/.test(code)?x.val-y.val:y.val-x.val)[0],[sev,title,ev,cue]=W[code];
+    return{code,sev,title,evidence:`${reps.length} 次里有 ${a.length} 次；最明显是第 ${w.r+1} 次，${ev(w.val)}。`,cue,i:w.i,joint:J[w.joint][side],reps:a.map(x=>x.r),src:'rule'};
+  }).sort((a,b)=>b.sev-a.sev||b.reps.length-a.reps.length);
+}
+// 选出要给 AI 看的画面: 有次数就取起点/中段/底部/回程, 没有就平均取
+function pickFrames(frames,res,max=12){
+  const ids=new Set(),n=frames.length;
+  if(res.reps?.length){
+    const R=res.reps,use=[...new Set([0,Math.floor(R.length/2),R.length-1])];
+    for(const k of use){const r=R[k];[r.from,Math.round((r.from+r.bot)/2),r.bot,r.bot===r.from?Math.round((r.bot+r.top)/2):Math.round((r.bot+r.to)/2)].forEach(i=>ids.add(i));if(r.bot===r.from)ids.add(r.top)}
+    res.findings.slice(0,2).forEach(f=>ids.add(f.i));
+  }
+  for(let k=0;ids.size<Math.min(8,n)&&k<16;k++)ids.add(Math.round((n-1)*(k+.5)/16));
+  return[...ids].filter(i=>frames[i]?.lm).sort((a,b)=>a-b).slice(0,max+2);
+}
+
+/* ===== 3. 本机存储 ===== */
+let dbp;const db=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open('form-coach',1);r.onupgradeneeded=()=>{r.result.createObjectStore('rec',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('rec',mode),q=fn(t.objectStore('rec'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})};
+const all=async()=>(await tx('readonly',s=>s.getAll())).sort((a,b)=>b.at-a.at);
+const save=r=>tx('readwrite',s=>s.put(r)),del=id=>tx('readwrite',s=>s.delete(id));
+const cfg={get(k,d=''){try{return localStorage.getItem('fc-'+k)??d}catch{return d}},set(k,v){try{v===''?localStorage.removeItem('fc-'+k):localStorage.setItem('fc-'+k,v)}catch{}}};
+const recent=()=>{try{return JSON.parse(cfg.get('recent','[]'))}catch{return[]}};
+
+/* ===== 4. Gemini ===== */
+const API='https://generativelanguage.googleapis.com/v1beta/';
+const MODELS=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite']; // 依次尝试, 都有免费档
+class AIError extends Error{constructor(kind,m){super(m);this.kind=kind}}
+async function gemini(prompt,shots){
+  const key=cfg.get('key');if(!key)throw new AIError('key','还没有填写 API key。');
+  const parts=[{text:prompt}];shots.forEach((s,i)=>parts.push({text:`画面 ${i+1}（${s.t.toFixed(1)} 秒）`},{inlineData:{mimeType:'image/jpeg',data:s.img.split(',')[1]}}));
+  let kind='net';
+  for(const m of MODELS){
+    let r;const c=new AbortController(),to=setTimeout(()=>c.abort(),60000);
+    try{
+      r=await fetch(API+`models/${m}:generateContent`,{method:'POST',signal:c.signal,headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json'}})});
+      if(r.ok){
+        const j=await r.json(),txt=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+        try{return JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim())}catch{kind='busy';continue}
+      }
+      const body=await r.text();
+      if(r.status===401||r.status===403||/API_KEY_INVALID|API key not valid/i.test(body))throw new AIError('key','API key 无效，请到设置里检查。');
+      kind=r.status===429?'quota':'busy';
+    }catch(e){if(e instanceof AIError)throw e;if(!navigator.onLine)break}
+    finally{clearTimeout(to)}
+  }
+  throw new AIError(kind,{quota:'今天的免费额度可能用完了。',busy:'AI 暂时没有回应。',net:'连不上 AI。'}[kind]);
+}
+const identify=shots=>gemini(`这些是同一段健身视频按时间排列的截图，人脸已打码。判断在做什么动作。
+优先从这个列表选 id：${EX.map(e=>`${e.id}=${e.zh}`).join('；')}。
+列表里没有就把 id 留空，name 写简体中文动作名。看不出来就两个都留空。
+只输出 JSON：{"id":"","name":""}`,shots);
+const str=(v,n=200)=>typeof v==='string'?v.trim().slice(0,n):'';
+async function coach(rec){
+  const ex=byId(rec.ex),a=rec.auto;
+  const j=await gemini(`你是谨慎的力量训练教练。下面是同一组「${ex.zh} ${ex.en}」按时间排列的截图，人脸已打码。请用简体中文指导，语气直接、口语化。
+拍摄角度：${rec.view==='side'?'侧面':'不是正侧面'}。手机测到的次数：${rec.reps??'不适用'}。
+角度规则已经发现的问题：${a.length?a.map(f=>f.title+'（'+f.evidence+'）').join('；'):ex.rule?'没有':'这个动作没有角度规则'}。
+要求：
+- 只说画面里真的看得到的问题。看不清、被挡住或没有把握就不要写。没有明显问题时 issues 留空数组，不要硬找。
+- 特别留意角度规则看不到的：背部弯曲、器械轨迹、握法、膝盖内扣、脚跟离地、借力、左右不平衡、器械座位设置。
+- 不要重复已发现的问题。最多 2 个，最重要的在前。
+- severity：3=可能受伤，2=影响效果，1=小细节。confidence：high / medium / low。
+- frame 是最能看出问题的画面编号。evidence 说看到什么，cue 只给一句下一组能照做的提示。
+- next_set：下一组怎么做，最多两句，先处理最严重的问题，不要给具体重量。
+- 不做医疗诊断。画面不足以判断、或者动作明显不是「${ex.zh}」时，usable 设为 false，并在 reason 说明。
+只输出 JSON：{"usable":true,"reason":"","issues":[{"title":"","evidence":"","cue":"","frame":1,"severity":2,"confidence":"high"}],"next_set":""}`,rec.shots);
+  return{usable:j.usable!==false,reason:str(j.reason),next:str(j.next_set,300),issues:(Array.isArray(j.issues)?j.issues:[]).filter(x=>x&&x.confidence!=='low'&&str(x.title)).slice(0,2).map(x=>({code:'ai:'+str(x.title,40),title:str(x.title,40),evidence:str(x.evidence),cue:str(x.cue),sev:Math.min(3,Math.max(1,+x.severity||1)),shot:rec.shots[(+x.frame||1)-1]?.img||'',src:'ai'}))};
+}
+async function finish(rec){ // 合并规则与 AI, 只留最重要的两个
+  try{
+    const r=await coach(rec);
+    rec.ai=r.usable?'done':'unusable';rec.aiNote=r.reason;
+    rec.issues=[...rec.auto,...(r.usable?r.issues:[])].sort((a,b)=>b.sev-a.sev||(a.src==='rule'?-1:1)).slice(0,2);
+    rec.next=(r.usable&&r.next)||rec.issues[0]?.cue||'';
+    delete rec.shots;
+  }catch(e){
+    if(!(e instanceof AIError))throw e;
+    rec.ai='queued';rec.aiNote=e.message;rec.issues=rec.auto.slice(0,2);rec.next=rec.issues[0]?.cue||'';
+  }
+  await save(rec);return rec;
+}
+let draining=false;
+async function drain(){ // 额度恢复后补做排队的分析
+  if(draining||!cfg.get('key')||!navigator.onLine)return 0;draining=true;let n=0;
+  try{for(const r of(await all()).filter(r=>r.ai==='queued'&&r.shots).reverse()){await finish(r);if(r.ai==='queued')break;n++}}catch{}finally{draining=false}
+  return n;
+}
+
+/* ===== 5. 姿态识别与视频 ===== */
+const V='1.3.0',CDN=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}`;
+const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
+let lmP,mode='',clock=0;
+const loadPose=()=>lmP??=(async()=>{
+  const{FilesetResolver,PoseLandmarker}=await import(CDN+'/vision_bundle.mjs');
+  const fs=await FilesetResolver.forVisionTasks(CDN+'/wasm');
+  const mk=d=>PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:1});
+  mode='VIDEO1';try{return await mk('GPU')}catch{return mk('CPU')}
+})().catch(e=>{lmP=null;throw e});
+async function setMode(m,n){const p=await loadPose();if(mode!==m+n){await p.setOptions({runningMode:m,numPoses:n});mode=m+n}return p}
+const px=(lm,w,h)=>lm.map(p=>({x:p.x*w,y:p.y*h,v:p.visibility??1}));
+const track=(p,src,w,h)=>{clock=Math.max(clock+1,Math.round(performance.now()));const r=p.detectForVideo(src,clock);return r.landmarks[0]?px(r.landmarks[0],w,h):null};
+const cv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function openVideo(blob){
+  const v=document.createElement('video');Object.assign(v,{muted:true,playsInline:true,preload:'auto',src:URL.createObjectURL(blob)});v.setAttribute('playsinline','');
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('打不开这个视频，换一个试试。'));v.load();setTimeout(()=>no(Error('视频加载太久了，再试一次。')),30000)});
+  try{await v.play();v.pause()}catch{}
+  if(!Number.isFinite(v.duration)){await new Promise(r=>{v.ondurationchange=()=>Number.isFinite(v.duration)&&r();v.currentTime=1e7;setTimeout(r,3000)});}
+  const k=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));
+  v._c=cv(Math.round(v.videoWidth*k),Math.round(v.videoHeight*k));return v;
+}
+async function seek(v,t){
+  await new Promise(r=>{const to=setTimeout(r,2500);v.onseeked=()=>{clearTimeout(to);r()};v.currentTime=t});
+  if(v.requestVideoFrameCallback)await Promise.race([new Promise(r=>v.requestVideoFrameCallback(r)),sleep(40)]);
+  v._c.getContext('2d').drawImage(v,0,0,v._c.width,v._c.height);return v._c;
+}
+async function scan(v,from,onp,alive){
+  const p=await setMode('VIDEO',1),fps=10,end=Math.min(v.duration,from+60),out=[];
+  for(let t=from;t<end-.02;t+=1/fps){
+    if(!alive())throw Error('stop');
+    const c=await seek(v,t);out.push({t,lm:track(p,c,c.width,c.height)});onp((t-from)/(end-from));
+    if(out.length%5===0)await sleep(0);
+  }
+  return out;
+}
+function mosaic(c,x,y,r){ // 粗格马赛克, 盖住整个头
+  const g=c.getContext('2d'),s=cv(4,4);x=Math.round(x);y=Math.round(y);r=Math.round(r);
+  s.getContext('2d').drawImage(c,x-r,y-r,2*r,2*r,0,0,4,4);
+  g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();g.fillStyle='#888';g.fillRect(x-r,y-r,2*r,2*r);g.imageSmoothingEnabled=false;g.drawImage(s,x-r,y-r,2*r,2*r);g.restore();
+}
+function hideHead(c,lm){
+  const h=lm.slice(0,11),x=h.reduce((a,p)=>a+p.x,0)/11,y=h.reduce((a,p)=>a+p.y,0)/11;
+  const sh={x:(lm[11].x+lm[12].x)/2,y:(lm[11].y+lm[12].y)/2},hp={x:(lm[23].x+lm[24].x)/2,y:(lm[23].y+lm[24].y)/2};
+  mosaic(c,x,y,Math.max(14,dist(sh,hp)*.3,...h.map(p=>dist(p,{x,y})*1.6)));
+}
+async function shoot(v,frames,ids){ // 取截图并给每个识别到的人打码
+  const p=await setMode('IMAGE',4),out=[];
+  for(const i of ids){
+    const src=await seek(v,frames[i].t),c=cv(src.width,src.height);c.getContext('2d').drawImage(src,0,0);
+    const ps=p.detect(src).landmarks.map(l=>px(l,c.width,c.height));
+    hideHead(c,frames[i].lm);ps.forEach(l=>hideHead(c,l));out.push({i,t:frames[i].t,c,lm:frames[i].lm});
+  }
+  return out;
+}
+const BONES=[[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
+function marked(shot,joint){
+  const c=cv(shot.c.width,shot.c.height),g=c.getContext('2d'),u=c.height/240;g.drawImage(shot.c,0,0);g.lineCap='round';
+  for(const[w,col]of[[3.2,'rgba(0,0,0,.6)'],[1.5,'#fff']]){g.lineWidth=w*u;g.strokeStyle=col;for(const[a,b]of BONES)if(shot.lm[a].v>.5&&shot.lm[b].v>.5&&a%2===joint%2){g.beginPath();g.moveTo(shot.lm[a].x,shot.lm[a].y);g.lineTo(shot.lm[b].x,shot.lm[b].y);g.stroke()}}
+  const p=shot.lm[joint];g.lineWidth=3*u;g.strokeStyle='#ff3b30';g.beginPath();g.arc(p.x,p.y,11*u,0,7);g.stroke();
+  return c.toDataURL('image/jpeg',.78);
+}
+
+/* ===== 6. 界面 ===== */
+const $=s=>document.querySelector(s),view=$('#view');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=s=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s||'')?s:'';
+let cur=null,job=0; // cur = 选中的动作 (null = AI 识别)
+const show=(html,tab)=>{view.innerHTML=html;scrollTo(0,0);$('#nav').hidden=!tab;document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))};
+const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
+const exRow=e=>`<button class="ex" data-ex="${esc(e.id)}"><span>${esc(e.zh)}<small>${esc(e.en)}</small></span><span class="tag ${e.rule?'on':''}">${e.rule?'角度规则 + AI':'仅 AI，供参考'}</span></button>`;
+
+function home(){
+  const rc=recent().map(byId).filter(Boolean);
+  show(`<h1>这组练什么？</h1><p class="dim">选好动作，拍一组，看哪里要改。</p>
+  ${cfg.get('key')?'':'<div class="note">还没填 Gemini API key。现在只有深蹲、硬拉、俯卧撑、卧推这几类能分析。<button class="link" id="tokey">去填写</button></div>'}
+  <input type="search" id="q" placeholder="搜动作，例如 卧推 或 row" aria-label="搜动作" autocomplete="off">
+  <div id="list"></div>`,'home');
+  const draw=()=>{const q=$('#q').value.trim().toLowerCase(),hit=EX.filter(e=>(e.zh+e.en).toLowerCase().includes(q));
+    $('#list').innerHTML=(q?'':`<button class="ex" data-ex="auto"><span>让 AI 识别<small>拍完再告诉你它认成什么</small></span><span class="tag">需要 API key</span></button>`)+
+    (!q&&rc.length?`<h2>最近练过</h2>${rc.map(exRow).join('')}<h2>全部动作</h2>`:'')+hit.map(exRow).join('')+
+    (q&&!hit.some(e=>e.zh===q)?`<button class="ex" data-ex="custom:${esc($('#q').value.trim().slice(0,30))}"><span>用「${esc($('#q').value.trim().slice(0,30))}」<small>列表里没有的动作</small></span><span class="tag">仅 AI，供参考</span></button>`:'')};
+  $('#q').oninput=draw;draw();on('tokey',settings);
+  $('#list').onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;if(b.dataset.ex==='auto'&&!cfg.get('key'))return settings();cur=b.dataset.ex==='auto'?null:byId(b.dataset.ex);ready()};
+}
+function ready(msg){
+  loadPose().catch(()=>{});
+  show(`<button class="link" id="back">返回</button><h1>${cur?esc(cur.zh):'让 AI 识别动作'}</h1><p class="dim">${cur?esc(cur.en):'分析前会先让你确认。'}</p>
+  ${msg?`<div class="note warn" role="alert">${esc(msg)}</div>`:''}
+  <h2>这样拍最准</h2><p>手机放在你的正侧面，高度大约到腰，稳稳靠住。头到脚都要进画面，光线要亮，旁边尽量没有别人。</p>
+  <p>一段只拍一组，最长 60 秒。</p>
+  <div class="stack" style="margin-top:22px"><button class="go wide" id="rec">现在拍</button><button class="wide" id="up">上传视频</button></div>
+  <p class="small dim" style="margin-top:18px">感到疼痛就停下。大重量训练请找人保护，不要只靠这里的判断。</p>`);
+  on('back',home);on('rec',camera);on('up',()=>{$('#file').value='';$('#file').click()});
+}
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const v=await openVideo(f);v.duration>61?trim(v):run(v,0)}catch(x){ready(x.message)}};
+function trim(v){
+  const max=Math.max(0,Math.floor(v.duration-60));
+  show(`<h1>选出要分析的一组</h1><p>视频有 ${Math.round(v.duration)} 秒，每次分析 60 秒。拖动选择开始的位置。</p><div id="pv"></div>
+  <label class="f" for="st">从 <span id="sv">0</span> 秒开始</label><input type="range" id="st" min="0" max="${max}" value="0" style="width:100%;height:44px">
+  <button class="go wide" id="ok">分析这 60 秒</button><button class="link" id="back">返回</button>`);
+  Object.assign(v.style,{width:'100%',maxHeight:'50vh'});$('#pv').append(v);
+  $('#st').oninput=e=>{$('#sv').textContent=e.target.value;v.currentTime=+e.target.value};
+  on('ok',()=>run(v,+$('#st').value));on('back',()=>ready());
+}
+
+/* 拍摄 */
+let stream=null,face='environment',camOn=0,rec=null,audio=null;
+const beep=(f=880,d=.15)=>{try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}};
+function closeCam(){camOn++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('#cam').hidden=true;$('#count').textContent=''}
+async function camera(){
+  try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}
+  const me=++camOn,msg=$('#cmsg'),live=$('#live');$('#cam').hidden=false;msg.textContent='正在打开摄像头…';$('#cgo').textContent='马上开始';$('#cflip').hidden=false;
+  try{stream?.getTracks().forEach(t=>t.stop());const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:face,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});if(me!==camOn){s.getTracks().forEach(t=>t.stop());return}stream=s;live.srcObject=s;await live.play()}
+  catch(e){if(me!==camOn)return;closeCam();return ready(e.name==='NotAllowedError'?'没有摄像头权限。请在 iPhone 的 Safari 网站设置里允许，或者改用上传视频。':'打不开摄像头。可以先用手机相机拍好，再上传。')}
+  let force=false,started=false;
+  $('#cback').onclick=()=>{if(rec){rec.onstop=null;rec.stop();rec=null}closeCam()};
+  $('#cflip').onclick=()=>{face=face==='user'?'environment':'user';camera()};
+  $('#cgo').onclick=()=>{started?rec?.stop():force=true};
+  // 检查全身入镜: 连续 1.5 秒合格就倒数
+  msg.textContent='正在准备姿态识别…';let p=null;try{p=await setMode('VIDEO',1)}catch{msg.textContent='姿态识别加载失败，可以按“马上开始”先拍。'}
+  let good=0;
+  while(me===camOn&&!force){
+    if(p&&live.videoWidth){
+      const w=live.videoWidth,h=live.videoHeight,l=track(p,live,w,h);let m='请站到画面里';
+      if(l){
+        const inn=i=>l[i].v>.5&&l[i].x>0&&l[i].x<w&&l[i].y>0&&l[i].y<h,any=a=>a.some(inn);
+        const wd=dist(l[11],l[12])/(Math.min(dist(l[11],l[23]),dist(l[12],l[24]))||1);
+        m=!inn(0)?'头没有拍到，退后一点':!any([27,28])?'脚没有拍到，退后一点':!any([15,16])?'手没有拍到':cur?.rule&&wd>.55?'转身，用侧面对着手机':'';
+      }
+      if(m){good=0;msg.textContent=m}else{good||=performance.now();msg.textContent='全身已入镜，准备开始';if(performance.now()-good>1500)break}
+    }
+    await sleep(150);
+  }
+  if(me!==camOn)return;
+  $('#cflip').hidden=true;
+  for(let k=force?3:5;k&&me===camOn;k--){$('#count').textContent=k;beep();await sleep(1000)}
+  if(me!==camOn)return;$('#count').textContent='';beep(1320,.4);
+  const type=['video/mp4','video/webm'].find(t=>window.MediaRecorder?.isTypeSupported(t));
+  if(!type){closeCam();return ready('这个浏览器不能直接录像。请用手机相机拍好，再上传。')}
+  const bits=[];rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5e6});started=true;$('#cgo').textContent='做完了，停止';
+  rec.ondataavailable=e=>e.data.size&&bits.push(e.data);
+  rec.onstop=async()=>{rec=null;closeCam();beep(660,.4);const b=new Blob(bits,{type});
+    show('<h1>正在打开视频</h1>');try{run(await openVideo(b),0)}catch(e){ready(e.message)}};
+  rec.start(1000);const t0=performance.now();
+  while(rec&&me===camOn){const s=Math.floor((performance.now()-t0)/1000);msg.textContent=`录制中 ${s} / 60 秒`;if(s>=60){rec.stop();break}await sleep(250)}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('#cam').hidden){if(rec)rec.stop();else closeCam()}});
+
+/* 分析流程 */
+let lock=null;const wake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}},unwake=()=>{lock?.release?.();lock=null};
+const busy=(t,s)=>show(`<h1 role="status">${esc(t)}</h1><p class="dim" id="sub">${esc(s||'')}</p><div class="bar"><i id="pb"></i></div><button class="link" id="stop">取消</button>`);
+async function run(v,from){
+  const me=++job,alive=()=>me===job;let S;const drop=()=>{job++;unwake();URL.revokeObjectURL(v.src);ready()};
+  busy('正在看你的动作','第一次使用要先下载识别模型，会久一点。');on('stop',drop);wake();
+  try{
+    const frames=await scan(v,from,p=>{const b=$('#pb');if(b)b.style.width=Math.round(p*100)+'%';if(p>.02&&$('#sub'))$('#sub').textContent='视频留在你的手机上。请先不要切换 App。'},alive);
+    if(!alive())return;S={v,frames};unwake();
+    const ex=cur||custom('未识别'),res=analyze(frames,ex);
+    if(!res.ok){URL.revokeObjectURL(v.src);return ready(res.reason)}
+    if(cur?.rule&&!res.reps.length&&!cfg.get('key')){URL.revokeObjectURL(v.src);return ready('没有看到完整的一次动作。确认动作选对了，再从侧面拍一次。')}
+    const shots=await shoot(v,frames,pickFrames(frames,res));if(!alive())return;
+    S.shots=shots;if(cfg.get('key'))approve(S,res);else if(cur.rule)build(S,cur,res,false);else approve(S,res);
+  }catch(e){unwake();if(e.message!=='stop'){console.error(e);ready(/fetch|import|load|network/i.test(e.message)?'识别模型下载失败。检查网络后再试一次。':'分析中断了，再试一次。')}}
+}
+function approve(S,res){
+  show(`<h1>检查要上传的画面</h1><p>只有这些截图会交给 Google 的 AI。免费档的内容可能被 Google 用来改进产品。</p><p>还有脸没遮住？点一下那个位置就会打码。</p>
+  <div class="shots" id="shots"></div><div class="stack" style="margin-top:18px"><button class="go wide" id="ok">上传并分析</button>${cur?.rule?'<button class="wide" id="no">不上传，只用角度规则</button>':''}<button class="link" id="back">取消</button></div>`);
+  S.shots.forEach(s=>{const d=document.createElement('div');d.className='shot';const x=document.createElement('button');x.textContent='不用这张';
+    x.onclick=()=>{if(S.shots.length<4)return;S.shots=S.shots.filter(y=>y!==s);d.remove()};
+    s.c.onclick=e=>{const r=s.c.getBoundingClientRect(),k=s.c.width/r.width;mosaic(s.c,(e.clientX-r.left)*k,(e.clientY-r.top)*k,s.c.height*.07)};d.append(s.c,x);$('#shots').append(d)});
+  const end=()=>URL.revokeObjectURL(S.v.src);
+  on('back',()=>{end();ready()});on('no',()=>build(S,cur,res,false));
+  on('ok',async()=>{
+    if(cur)return build(S,cur,res,true);
+    busy('AI 正在认动作');$('.bar').hidden=true;const me=++job;on('stop',()=>{job++;end();ready()});
+    try{const j=await identify(pack(S.shots));if(me!==job)return;confirmEx(S,EX.find(e=>e.id===j.id)||(str(j.name)?custom(str(j.name,30)):null))}
+    catch(e){if(me===job)confirmEx(S,null,e.message)}
+  });
+}
+const small=c=>{const k=Math.min(1,640/Math.max(c.width,c.height)),d=cv(Math.round(c.width*k),Math.round(c.height*k));d.getContext('2d').drawImage(c,0,0,d.width,d.height);return d.toDataURL('image/jpeg',.75)};
+const pack=shots=>shots.map(s=>({t:s.t,i:s.i,img:small(s.c)}));
+function confirmEx(S,g,err){
+  show(`<h1>${g?`这是${esc(g.zh)}吗？`:'这是什么动作？'}</h1><p class="dim">${g?'认错了就在下面改。':esc((err||'')+' 请自己选一个。')}</p>
+  ${g?'<button class="go wide" id="yes">对，继续分析</button>':''}<h2>${g?'改成别的':'选动作'}</h2><input type="search" id="q" aria-label="搜动作" placeholder="搜动作"><div id="list"></div>`);
+  const go=async ex=>{const res=analyze(S.frames,ex);if(!res.ok){URL.revokeObjectURL(S.v.src);cur=ex;return ready(res.reason)}
+    // 改了动作, 出错画面可能不在已审核的截图里: 重新取并再次确认
+    const miss=res.findings.slice(0,2).map(f=>f.i).filter(i=>!S.shots.some(s=>s.i===i));if(miss.length)S.extra=await shoot(S.v,S.frames,miss);
+    build(S,ex,res,true)};
+  const draw=()=>{const q=$('#q').value.trim(),h=EX.filter(e=>(e.zh+e.en).toLowerCase().includes(q.toLowerCase()));$('#list').innerHTML=h.map(exRow).join('')+(q&&!h.length?exRow(custom(q.slice(0,30))):'')};
+  $('#q').oninput=draw;draw();on('yes',()=>go(g));$('#list').onclick=e=>{const b=e.target.closest('[data-ex]');if(b)go(byId(b.dataset.ex))};
+}
+async function build(S,ex,res,ai){
+  const me=++job;busy(ai?'AI 正在看截图':'正在整理报告',ai?'通常要等一会儿。':'');$('.bar').hidden=true;$('#stop').hidden=true;
+  const pool=[...S.shots,...(S.extra||[])];
+  const near=i=>pool.reduce((a,b)=>Math.abs(b.i-i)<Math.abs(a.i-i)?b:a);
+  const auto=res.findings.slice(0,2).map(f=>{const s=near(f.i);return{code:f.code,sev:f.sev,title:f.title,evidence:f.evidence,cue:f.cue,reps:f.reps,src:'rule',shot:Math.abs(s.i-f.i)<=3?marked(s,f.joint):''}});
+  const prev=(await all().catch(()=>[])).find(r=>r.ex===ex.id);
+  const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),ex:ex.id,view:res.view,hold:!!ex.hold,dur:Math.round(res.dur),reps:res.reps?res.reps.length:null,signal:res.signal,key:res.key,
+    marks:(res.reps||[]).map(q=>[res.signal[ex.floor||ex.low?q.top:q.bot][0]]),auto,issues:auto,next:auto[0]?.cue||'',ai:'off',aiNote:'',prev:prev?prev.issues.map(x=>x.title):null,thumb:small(near(res.reps?.[0]?.bot??Math.floor(S.frames.length/2)).c),shots:ai?pack(S.shots):undefined};
+  URL.revokeObjectURL(S.v.src);
+  try{
+    ai?await finish(r):await save(r);
+    cfg.set('recent',JSON.stringify([ex.id,...recent().filter(x=>x!==ex.id)].slice(0,5)));navigator.storage?.persist?.();
+    if(me===job)report(r,'home');
+  }catch(e){console.error(e);if(me===job){report(r,'home');view.insertAdjacentHTML('afterbegin','<div class="note warn">这份报告没有存进手机，可能是空间不足。</div>')}}
+}
+
+/* 报告 */
+function curve(r){
+  if(!r.signal?.length||!r.marks?.length)return'';
+  const W=340,H=132,s=r.signal,t0=s[0][0],t1=s.at(-1)[0]||1,ys=s.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys);
+  const x=t=>8+(t-t0)/(t1-t0||1)*(W-16),y=a=>18+(hi-a)/(hi-lo||1)*(H-48),bad=new Set(r.auto.flatMap(f=>f.reps||[]));
+  const at=t=>s.reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a)[1],step=Math.ceil(r.marks.length/12);
+  return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="每次动作的角度变化"><path d="${s.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+  ${r.marks.map(([t],k)=>`<circle cx="${x(t)}" cy="${y(at(t))}" r="5" fill="${bad.has(k)?'var(--red)':'var(--fill)'}"/>${k%step?'':`<text x="${x(t)}" y="${H-6}" text-anchor="middle">${k+1}</text>`}`).join('')}</svg>
+  <p class="small dim">${{knee:'膝盖',hip:'髋部',elbow:'手肘',shoulder:'肩膀'}[r.key]||'髋部'}${r.key==='height'?'高度':'角度'}的变化，每个点是一次动作${bad.size?'，红点是有问题的那几次':''}。</p>`;
+}
+function report(r,from){
+  const ex=byId(r.ex)||custom('动作'),ref=!ex.rule;
+  const same=(r.prev||[]).filter(t=>r.issues.some(i=>i.title===t)),gone=(r.prev||[]).filter(t=>!r.issues.some(i=>i.title===t));
+  show(`<button class="link" id="back">${from==='history'?'返回记录':'完成'}</button>
+  <h1>${esc(ex.zh)}</h1><p class="dim">${new Date(r.at).toLocaleString('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}${ref?'，仅供参考':''}</p>
+  ${r.reps==null?`<div class="reps"><b>${Number(r.dur)||0}</b><span>秒</span></div>`:`<div class="reps"><b>${Number(r.reps)}</b><span>次</span></div>`}
+  ${curve(r)}
+  ${ex.rule&&r.view!=='side'?'<div class="note warn">这段不是从正侧面拍的，所以没有用角度规则。下次把手机放在你的侧面。</div>':''}
+  ${r.ai==='queued'?`<div class="note">${esc(r.aiNote)}AI 分析已排队，下次打开会自动再试。<button class="link" id="retry">现在再试</button></div>`:''}
+  ${r.ai==='unusable'?`<div class="note warn">AI 看不清这组${r.aiNote?'：'+esc(r.aiNote):'。'} 建议重拍。</div>`:''}
+  ${r.issues.length?`<h2>${r.issues.length>1?'先改这两点':'先改这一点'}</h2>`+r.issues.map(f=>`<section class="fix">${img(f.shot)?`<img src="${img(f.shot)}" alt="出错那一刻的截图">`:''}<h3>${esc(f.title)}</h3><p>${esc(f.evidence)}</p><p><b>${esc(f.cue)}</b></p><p class="small dim">${f.src==='rule'?'由角度测量得出':'由 AI 看截图判断，可能有错'}</p></section>`).join(''):r.ai==='done'||(r.ai==='off'&&r.view==='side'&&r.reps)?`<h2>没有发现明显问题</h2><p>${r.ai==='off'?'只检查了角度。背有没有弯、握法对不对，这次没有检查。':'这不代表动作完美，只是截图里没看到明显错误。'}</p>`:''}
+  ${r.next?`<div class="next"><h2>下一组</h2><p>${esc(r.next)}</p></div>`:''}
+  ${same.length?`<p>和上次一样的问题：${esc(same.join('、'))}。</p>`:''}${gone.length&&r.ai!=='queued'?`<p>上次的问题这次没看到：${esc(gone.join('、'))}。</p>`:''}
+  <h2>这份报告准吗？</h2><label class="f" for="real">你实际做了几次</label><input type="number" id="real" inputmode="numeric" min="0" max="200" value="${r.real??''}" ${r.reps==null?'disabled':''}>
+  <label class="f">指出的问题对吗</label><div class="row"><button class="pick" id="y" aria-pressed="${r.agree===true}">对</button><button class="pick" id="n" aria-pressed="${r.agree===false}">不对</button></div>
+  <div class="stack" style="margin-top:26px"><button class="go wide" id="again">再拍一组</button><button class="link" id="rm" style="color:var(--red)">删除这份报告</button></div>`);
+  on('back',()=>from==='history'?history_():home());on('again',()=>{cur=ex;ready()});
+  $('#real').onchange=e=>{const n=parseInt(e.target.value);r.real=n>=0?n:undefined;save(r)};
+  const pick=v=>{r.agree=v;save(r);$('#y').setAttribute('aria-pressed',v);$('#n').setAttribute('aria-pressed',!v)};on('y',()=>pick(true));on('n',()=>pick(false));
+  on('rm',async e=>{const b=e.currentTarget;if(b.dataset.sure){await del(r.id);history_()}else{b.dataset.sure=1;b.textContent='再按一次就删除，不能恢复'}});
+  on('retry',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='正在重试…';await finish(r);if(b.isConnected)report(r,from)});
+}
+async function history_(){
+  let L=[];try{L=await all()}catch{}
+  const c=L.filter(r=>r.real!=null&&r.reps!=null).slice(0,20),okc=c.filter(r=>Math.abs(r.real-r.reps)<=1).length,a=L.filter(r=>r.agree!=null).slice(0,20),oka=a.filter(r=>r.agree).length;
+  show(`<h1>记录</h1><p class="dim">${L.length?`共 ${L.length} 组，存在这台手机的浏览器里。`:'还没有记录。练完一组就会出现在这里。'}</p>
+  ${c.length||a.length?`<h2>准确度测试</h2><p>次数相差不超过 1 次：${okc} / ${c.length} 组，目标是 20 组里至少 18 组。<br>你认同的判断：${oka} / ${a.length} 组，目标是 20 组里至少 14 组。</p>`:''}
+  <div id="recs">${L.map(r=>{const e=byId(r.ex)||custom('动作');return`<button class="rec" data-id="${esc(r.id)}">${img(r.thumb)?`<img src="${img(r.thumb)}" alt="">`:'<span class="ph"></span>'}<span><b>${esc(e.zh)}</b> ${r.reps==null?Number(r.dur)+' 秒':Number(r.reps)+' 次'}<br><span class="small dim">${new Date(r.at).toLocaleDateString('zh-CN')}，${r.ai==='queued'?'等待 AI 分析':esc(r.issues.map(i=>i.title).join('、')||(r.ai==='unusable'||(r.ai==='off'&&r.view!=='side')?'只算了次数':'没有明显问题'))}</span></span></button>`}).join('')}</div>`,'history');
+  $('#recs').onclick=e=>{const b=e.target.closest('[data-id]');if(b)report(L.find(r=>r.id===b.dataset.id),'history')};
+}
+function settings(note){
+  const has=!!cfg.get('key');
+  show(`<h1>设置</h1><p id="snote" role="status">${typeof note==='string'?esc(note):''}</p>
+  <h2>Gemini API key</h2><p>在 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--blue)">Google AI Studio</a> 免费申请，不用绑定付款方式。key 只存在这台手机，不要给别人看。</p>
+  <input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="API key" placeholder="${has?'已保存，要换才需要再填':'贴上 key'}">
+  <div class="row" style="margin-top:10px"><button class="go" id="ks">保存并测试</button>${has?'<button id="kd">删除 key</button>':''}</div>
+  <h2>备份</h2><p>清除 Safari 数据会把记录一起删掉。偶尔导出一份，存到“文件”里。</p>
+  <div class="row"><button id="exp">导出备份</button><button id="imp">恢复备份</button></div>
+  <h2>关于判断</h2><p>角度规则用的是一般标准，没有考虑你的身材和旧伤。它量不出背有没有弯，那部分靠 AI 看截图。这里不是医疗建议，疼痛请找专业人士。</p>`,'settings');
+  on('ks',async()=>{const k=$('#key').value.trim()||cfg.get('key'),n=$('#snote');if(!k)return n.textContent='请先贴上 key。';n.textContent='正在测试…';
+    try{const r=await fetch(API+'models?pageSize=1',{headers:{'x-goog-api-key':k}});if(r.ok){cfg.set('key',k);settings('key 可以用，已保存。');drain()}else n.textContent=r.status===429?'请求太多，等一下再试。':'这个 key 不能用，检查有没有贴漏。'}catch{n.textContent='连不上 Google，检查网络。'}scrollTo(0,0)});
+  on('kd',()=>{cfg.set('key','');settings('key 已删除。')});
+  on('exp',async()=>{const f=new File([JSON.stringify({app:'form-coach',v:1,rec:await all()})],`form-coach-${new Date().toLocaleDateString('sv')}.json`,{type:'application/json'});
+    try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)});
+  on('imp',()=>{$('#restore').value='';$('#restore').click()});
+}
+$('#restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='form-coach'||!Array.isArray(j.rec))throw 0;let n=0;for(const r of j.rec)if(r&&typeof r.id==='string'&&typeof r.ex==='string'&&Array.isArray(r.issues)&&Array.isArray(r.auto)){await save(r);n++}settings(`已恢复 ${n} 组记录。`)}
+  catch{settings('这个文件不是动作教练的备份。')}};
+$('#nav').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;v&&({home,history:history_,settings})[v]()};
+window.__fc={analyze,byId,turns,EX}; // 测试用
+home();drain();
+</script>
+</body>
+</html>
